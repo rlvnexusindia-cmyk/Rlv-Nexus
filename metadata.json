@@ -1,0 +1,8 @@
+{
+  "name": "RLV Nexus",
+  "description": "RLV Nexus is a 3D digital product studio and startup creator building mobile apps, interactive websites, and scalable MVP platforms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
