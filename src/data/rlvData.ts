@@ -2,6 +2,7 @@ const mobileAppImg = '/src/assets/images/studio_mobile_app_1795409573546.jpg';
 const web3dImg = '/src/assets/images/studio_3d_website_1795409573636.jpg';
 const startupLaunchImg = '/src/assets/images/studio_startup_launch_1795409574169.jpg';
 const customBuilderImg = '/src/assets/images/studio_custom_builder_1795409573206.jpg';
+const founderPortraitImg = '/src/assets/images/founder_love_vaidya_1795411542027.jpg';
 
 export interface ColorThemeConfig {
   id: string;
@@ -33,6 +34,7 @@ export type StudioFocusId =
   | 'cap-04'
   | 'builds'
   | 'startup'
+  | 'founder'
   | 'launch';
 
 export interface StudioFocusPoint {
@@ -169,6 +171,13 @@ export const STUDIO_FOCUS_POINTS: Record<StudioFocusId, StudioFocusPoint> = {
     bodyId: 'upper-orb',
     cameraOffset: [-1.1, 0.75, 5.9],
     targetBiasX: -0.65,
+  },
+  founder: {
+    id: 'founder',
+    label: 'Founder · Love Vaidya',
+    bodyId: 'hero-cube',
+    cameraOffset: [0.9, 0.55, 5.6],
+    targetBiasX: -0.5,
   },
   launch: {
     id: 'launch',
@@ -771,4 +780,82 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Every shipped build includes 30 days of post-launch bug fixes and stability monitoring at no extra charge. After that, teams either take over internally with our documentation or stay on a flexible monthly sprint retainer for new product iterations.',
   },
 ];
+
+export interface FounderPillar {
+  id: 'mobile' | 'webgl' | 'startup';
+  step: string;
+  title: string;
+  accentHex: string;
+  summary: string;
+  metric: string;
+  cubeRotation: { x: number; y: number };
+}
+
+export interface FounderProfile {
+  name: string;
+  role: string;
+  studio: string;
+  location: string;
+  email: string;
+  image: string;
+  imageAlt: string;
+  headline: string;
+  bio: string;
+  quote: string;
+  highlights: { label: string; value: string }[];
+  pillars: FounderPillar[];
+}
+
+export const FOUNDER_PROFILE: FounderProfile = {
+  name: 'Love Vaidya',
+  role: 'Founder & Principal Product Architect',
+  studio: 'RLV Nexus',
+  location: 'India · Shipping Worldwide',
+  email: 'rlvnexus.india@gmail.com',
+  image: founderPortraitImg,
+  imageAlt:
+    'Love Vaidya, Founder of RLV Nexus, standing beside an architectural walnut studio desk with a geometric 3D wireframe sculpture behind him',
+  headline: 'Direct founder-led engineering—from rough sketch to live app, 3D site & startup.',
+  bio: 'Love Vaidya founded RLV Nexus with a simple standard: founders should never have to chase middlemen to get great software shipped. Every mobile app, interactive 3D website, and 0-to-1 startup build is architected hands-on with weekly Friday demos, clean code ownership, and fixed milestones.',
+  quote:
+    'We treat every client startup like our own first launch—fast visual clarity, real payments, and zero bloated timelines.',
+  highlights: [
+    { label: 'Direct Access', value: 'Founder-Led Sprints' },
+    { label: 'Weekly Cadence', value: 'Live Friday Builds' },
+    { label: 'Full Ownership', value: '100% Source & IP' },
+  ],
+  pillars: [
+    {
+      id: 'mobile',
+      step: '01',
+      title: 'Mobile Craft',
+      accentHex: '#9C9EF2',
+      summary:
+        'Smooth iOS & Android apps designed around real user habits, instant UPI/card checkouts, and reliable store publishing.',
+      metric: 'Google Play + App Store Ready',
+      cubeRotation: { x: -18, y: 32 },
+    },
+    {
+      id: 'webgl',
+      step: '02',
+      title: 'Interactive 3D Web',
+      accentHex: '#7DC3FA',
+      summary:
+        'Custom Three.js and spatial UI systems tuned to run smoothly on everyday smartphones as well as desktop displays.',
+      metric: '60 FPS Adaptive WebGL',
+      cubeRotation: { x: 24, y: -52 },
+    },
+    {
+      id: 'startup',
+      step: '03',
+      title: 'Zero-to-One Launch',
+      accentHex: '#F39A8B',
+      summary:
+        'Logo direction, customer app, founder admin dashboard, and cloud infrastructure unified under one accountable studio.',
+      metric: '4–8 Week MVP Delivery',
+      cubeRotation: { x: -22, y: 128 },
+    },
+  ],
+};
+
 

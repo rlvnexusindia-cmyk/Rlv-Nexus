@@ -54,6 +54,7 @@ import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SubPageView } from './components/SubPageView';
 import { Tilt3DCard } from './components/Tilt3DCard';
 import { DiwaliCelebration } from './components/DiwaliCelebration';
+import { FounderSection } from './components/FounderSection';
 import { unlockFireworksAudio } from './utils/fireworksAudio';
 import { CAREER_ROLES, SERVICE_PAGES, SubPageId } from './data/pagesData';
 
@@ -180,6 +181,7 @@ export default function App() {
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const capGridRef = useRef<HTMLDivElement | null>(null);
   const buildsRef = useRef<HTMLDivElement | null>(null);
+  const founderSectionRef = useRef<HTMLElement | null>(null);
   const faqSectionRef = useRef<HTMLDivElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -292,6 +294,7 @@ export default function App() {
       const focusAnchorY = window.innerHeight * 0.44;
       let nextFocusId: StudioFocusId = 'overview';
       const launchEl = sectionRefs.current[3];
+      const founderEl = founderSectionRef.current;
       const startupEl = sectionRefs.current[2];
       const buildsEl = buildsRef.current;
       const capGridEl = capGridRef.current;
@@ -299,6 +302,8 @@ export default function App() {
 
       if (launchEl && launchEl.getBoundingClientRect().top <= focusAnchorY + 80) {
         nextFocusId = 'launch';
+      } else if (founderEl && founderEl.getBoundingClientRect().top <= focusAnchorY + 80) {
+        nextFocusId = 'founder';
       } else if (startupEl && startupEl.getBoundingClientRect().top <= focusAnchorY + 80) {
         nextFocusId = 'startup';
       } else if (buildsEl && buildsEl.getBoundingClientRect().top <= focusAnchorY + 60) {
@@ -571,6 +576,24 @@ export default function App() {
     navigateToPage('home', index, prefillProject);
   };
 
+  const scrollToFounder = () => {
+    setActiveLegalDoc(null);
+    setMobileMenuOpen(false);
+    const wasSubPage = activePageRef.current !== 'home';
+    setActivePage('home');
+    if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    const performScroll = () => {
+      founderSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (wasSubPage) {
+      window.setTimeout(performScroll, 60);
+    } else {
+      performScroll();
+    }
+  };
+
   const formatBriefText = (data: BriefFormState) =>
     [
       `Name / Startup: ${data.name}`,
@@ -737,6 +760,17 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={scrollToFounder}
+              className={`py-1 border-b transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                activePage === 'home' && activeFocusId === 'founder'
+                  ? 'text-white border-white'
+                  : 'border-transparent hover:text-white'
+              }`}
+            >
+              Founder
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection(3)}
               className={`py-1 border-b transition-colors duration-150 whitespace-nowrap shrink-0 ${
                 activePage === 'home' && activeTheme.id === 'emerald-sage'
@@ -792,6 +826,13 @@ export default function App() {
               className="text-left py-2 hover:text-[#9C9EF2]"
             >
               Startup Studio
+            </button>
+            <button
+              type="button"
+              onClick={scrollToFounder}
+              className="text-left py-2 hover:text-[#9C9EF2]"
+            >
+              Founder · Love Vaidya
             </button>
             <button
               type="button"
@@ -1309,16 +1350,25 @@ export default function App() {
             </figure>
 
             <ScrollCue
-              label="Next · Process & Pricing FAQ"
-              onClick={() =>
-                document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
+              label="Next · Meet Founder Love Vaidya"
+              onClick={scrollToFounder}
               className="mt-10"
             />
           </div>
         </section>
 
-        {/* FAQ SECTION (Below Startup Creator) */}
+        {/* FOUNDER SECTION · Love Vaidya (Interactive 3D Portrait Box & Studio Cube) */}
+        <FounderSection
+          sectionRef={(el) => {
+            founderSectionRef.current = el;
+          }}
+          onStartBuildWithFounder={() => scrollToSection(3)}
+          onNextSection={() =>
+            document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+        />
+
+        {/* FAQ SECTION (Below Founder Section) */}
         <section
           id="faq"
           ref={faqSectionRef}
@@ -1987,6 +2037,15 @@ export default function App() {
                     className="hover:text-white transition-colors duration-150 text-left"
                   >
                     Startup Creator
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={scrollToFounder}
+                    className="hover:text-white transition-colors duration-150 text-left"
+                  >
+                    Founder · Love Vaidya
                   </button>
                 </li>
                 <li>
