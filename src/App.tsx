@@ -55,7 +55,9 @@ import { SubPageView } from './components/SubPageView';
 import { Tilt3DCard } from './components/Tilt3DCard';
 import { DiwaliCelebration } from './components/DiwaliCelebration';
 import { FounderSection } from './components/FounderSection';
+import { BuildEstimator, EstimatorSyncPayload } from './components/BuildEstimator';
 import { unlockFireworksAudio } from './utils/fireworksAudio';
+import { applyPageSeo } from './utils/seoManager';
 import { CAREER_ROLES, SERVICE_PAGES, SubPageId } from './data/pagesData';
 
 type FilterType = 'All' | ProjectDiscipline;
@@ -70,10 +72,15 @@ const SUB_PAGE_IDS: SubPageId[] = [
   'app-maker',
 ];
 
-function parseHashToPage(): ActivePage {
+function parseUrlToPage(): ActivePage {
   if (typeof window === 'undefined') return 'home';
-  const raw = window.location.hash.replace(/^#\/?/, '').trim();
-  return SUB_PAGE_IDS.includes(raw as SubPageId) ? (raw as SubPageId) : 'home';
+  const params = new URLSearchParams(window.location.search);
+  const queryPage = params.get('page')?.trim() ?? '';
+  if (SUB_PAGE_IDS.includes(queryPage as SubPageId)) {
+    return queryPage as SubPageId;
+  }
+  const hashRaw = window.location.hash.replace(/^#\/?/, '').trim();
+  return SUB_PAGE_IDS.includes(hashRaw as SubPageId) ? (hashRaw as SubPageId) : 'home';
 }
 
 const PROJECT_FILTERS: { label: string; value: FilterType }[] = [
@@ -162,6 +169,7 @@ interface BriefFormState {
   buildTypes: string[];
   selectedFeatures: string[];
   timeline: string;
+  estimatedBudget: string;
   notes: string;
 }
 
@@ -171,6 +179,7 @@ const INITIAL_BRIEF: BriefFormState = {
   buildTypes: [BUILD_OPTIONS[0]],
   selectedFeatures: ['OTP & Google Login', 'UPI / Card Checkout'],
   timeline: BUILD_CONFIGURATIONS[BUILD_OPTIONS[0]].recommendedTimeline,
+  estimatedBudget: '',
   notes: '',
 };
 
@@ -185,10 +194,10 @@ export default function App() {
   const faqSectionRef = useRef<HTMLDivElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [activePage, setActivePage] = useState<ActivePage>(() => parseHashToPage());
+  const [activePage, setActivePage] = useState<ActivePage>(() => parseUrlToPage());
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeTheme, setActiveTheme] = useState<ColorThemeConfig>(() => {
-    const initialPage = parseHashToPage();
+    const initialPage = parseUrlToPage();
     if (initialPage === 'home' || initialPage === 'careers') return COLOR_THEMES[0];
     const targetId = SERVICE_PAGES[initialPage].themeId;
     return COLOR_THEMES.find((t) => t.id === targetId) ?? COLOR_THEMES[0];
@@ -251,10 +260,15 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync browser Back/Forward hash navigation
+  // Keep document title, meta tags, canonical URL, OpenGraph, and JSON-LD in sync with active page
   useEffect(() => {
-    const handleHashChange = () => {
-      const nextPage = parseHashToPage();
+    applyPageSeo(activePage);
+  }, [activePage]);
+
+  // Sync browser Back/Forward query & hash navigation
+  useEffect(() => {
+    const handleRouteSync = () => {
+      const nextPage = parseUrlToPage();
       setActivePage(nextPage);
       setScrollProgress(0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -270,8 +284,12 @@ export default function App() {
       sceneManagerRef.current?.setCameraPreset(themeObj.targetPreset);
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', handleRouteSync);
+    window.addEventListener('popstate', handleRouteSync);
+    return () => {
+      window.removeEventListener('hashchange', handleRouteSync);
+      window.removeEventListener('popstate', handleRouteSync);
+    };
   }, []);
 
   // Scroll-driven reading progress bar + 3D theme, spatial spread, and orbital progress
@@ -503,8 +521,9 @@ export default function App() {
     if (page !== 'home') {
       setActivePage(page);
       setScrollProgress(0);
-      if (window.location.hash !== `#${page}`) {
-        window.location.hash = page;
+      const nextUrl = `${window.location.pathname}?page=${page}`;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl || window.location.hash) {
+        window.history.pushState(null, '', nextUrl);
       }
       const targetThemeId = page === 'careers' ? 'very-peri' : SERVICE_PAGES[page].themeId;
       const themeObj = COLOR_THEMES.find((t) => t.id === targetThemeId) ?? COLOR_THEMES[0];
@@ -520,8 +539,8 @@ export default function App() {
 
     const wasSubPage = activePageRef.current !== 'home';
     setActivePage('home');
-    if (window.location.hash) {
-      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    if (window.location.search || window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname);
     }
 
     if (prefillTrack) {
@@ -581,8 +600,8 @@ export default function App() {
     setMobileMenuOpen(false);
     const wasSubPage = activePageRef.current !== 'home';
     setActivePage('home');
-    if (window.location.hash) {
-      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    if (window.location.search || window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname);
     }
     const performScroll = () => {
       founderSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -594,6 +613,16 @@ export default function App() {
     }
   };
 
+  const handleApplyEstimate = (payload: EstimatorSyncPayload) => {
+    const summaryLabel = `${payload.budgetRangeText} (L${payload.complexityLevel} ${payload.complexityTitle} · ${payload.durationWeeks} Wks)`;
+    setTimelineManual(true);
+    setBrief((prev) => ({
+      ...prev,
+      timeline: payload.recommendedWindow,
+      estimatedBudget: summaryLabel,
+    }));
+  };
+
   const formatBriefText = (data: BriefFormState) =>
     [
       `Name / Startup: ${data.name}`,
@@ -601,6 +630,7 @@ export default function App() {
       `What We Are Building: ${data.buildTypes.join(', ')}`,
       `Selected Features: ${data.selectedFeatures.length > 0 ? data.selectedFeatures.join(', ') : 'To be scoped'}`,
       `Target Launch Window: ${data.timeline}`,
+      ...(data.estimatedBudget ? [`Estimated Budget Range: ${data.estimatedBudget}`] : []),
       `Project Details: ${data.notes.trim() || 'Included in selected tracks & features above.'}`,
     ].join('\n');
 
@@ -1527,6 +1557,13 @@ export default function App() {
                     </div>
                   </div>
                 </Tilt3DCard>
+
+                {/* Interactive Build Estimator (Feature Complexity & Duration Sliders) */}
+                <BuildEstimator
+                  selectedTrackCount={brief.buildTypes.length}
+                  onApplyEstimate={handleApplyEstimate}
+                  appliedEstimateText={brief.estimatedBudget || null}
+                />
               </div>
             </div>
 
@@ -1571,6 +1608,14 @@ export default function App() {
                           <span className="text-white/55">Target Window</span>
                           <span className="font-mono text-white text-right">{submittedBrief.timeline}</span>
                         </div>
+                        {submittedBrief.estimatedBudget && (
+                          <div className="flex justify-between gap-4">
+                            <span className="text-white/55">Estimated Budget</span>
+                            <span className="font-mono text-[#84D2C5] text-right">
+                              {submittedBrief.estimatedBudget}
+                            </span>
+                          </div>
+                        )}
                         {submittedBrief.selectedFeatures.length > 0 && (
                           <div className="pt-2 border-t border-white/10">
                             <div className="text-white/55 mb-1.5">Selected Features</div>
@@ -2087,7 +2132,7 @@ export default function App() {
                   return (
                     <li key={item.id}>
                       <a
-                        href={`#${item.id}`}
+                        href={`?page=${item.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           navigateToPage(item.id);
@@ -2113,7 +2158,7 @@ export default function App() {
               <ul className="space-y-2">
                 <li>
                   <a
-                    href="#careers"
+                    href="?page=careers"
                     onClick={(e) => {
                       e.preventDefault();
                       navigateToPage('careers');
