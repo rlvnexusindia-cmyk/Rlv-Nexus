@@ -68,8 +68,8 @@ export const PAGE_SEO_CONFIG: Record<SeoPageId, PageSeoMeta> = {
       'Join RLV Nexus led by Love Vaidya. Explore open remote roles in React Three.js, React Native mobile apps, video editing, and SEO.',
     keywords:
       'RLV Nexus Careers, RLV Jobs India, Three.js Developer Remote, React Native Jobs, Video Editor Remote',
-    image: '/src/assets/images/founder_love_vaidya_1795411542027.jpg',
-    imageAlt: 'Love Vaidya, Founder of RLV Nexus, inside the engineering studio',
+    image: '/assets/aistudio/Screenshot_2026-01-27_195337_b12525d7.png',
+    imageAlt: 'Love Vaidya, Founder of RLV Nexus',
     breadcrumbName: 'Careers & Open Roles',
   },
 };

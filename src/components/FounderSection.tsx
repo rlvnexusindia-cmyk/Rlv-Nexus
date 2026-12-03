@@ -147,7 +147,7 @@ export function FounderSection({
                       alt={FOUNDER_PROFILE.imageAlt}
                       referrerPolicy="no-referrer"
                       onError={() => setImgFailed(true)}
-                      className="w-full h-full object-cover object-top tilt-parallax-media"
+                      className="w-full h-full object-cover object-[50%_20%] tilt-parallax-media"
                     />
                   ) : (
                     <div

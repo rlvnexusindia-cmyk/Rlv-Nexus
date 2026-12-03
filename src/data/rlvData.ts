@@ -2,7 +2,7 @@ const mobileAppImg = '/src/assets/images/studio_mobile_app_1795409573546.jpg';
 const web3dImg = '/src/assets/images/studio_3d_website_1795409573636.jpg';
 const startupLaunchImg = '/src/assets/images/studio_startup_launch_1795409574169.jpg';
 const customBuilderImg = '/src/assets/images/studio_custom_builder_1795409573206.jpg';
-const founderPortraitImg = '/src/assets/images/founder_love_vaidya_1795411542027.jpg';
+const founderPortraitImg = '/assets/aistudio/Screenshot_2026-01-27_195337_b12525d7.png';
 
 export interface ColorThemeConfig {
   id: string;
@@ -814,7 +814,7 @@ export const FOUNDER_PROFILE: FounderProfile = {
   email: 'rlvnexus.india@gmail.com',
   image: founderPortraitImg,
   imageAlt:
-    'Love Vaidya, Founder of RLV Nexus, standing beside an architectural walnut studio desk with a geometric 3D wireframe sculpture behind him',
+    'Love Vaidya, Founder of RLV Nexus, studio portrait',
   headline: 'Direct founder-led engineering—from rough sketch to live app, 3D site & startup.',
   bio: 'Love Vaidya founded RLV Nexus with a simple standard: founders should never have to chase middlemen to get great software shipped. Every mobile app, interactive 3D website, and 0-to-1 startup build is architected hands-on with weekly Friday demos, clean code ownership, and fixed milestones.',
   quote:
